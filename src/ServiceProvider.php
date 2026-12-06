@@ -105,7 +105,7 @@ class ServiceProvider extends \Illuminate\Support\ServiceProvider
             $this->commands([FindCommand::class, GetCommand::class, ClearCommand::class, QueriesCommand::class, InstallSkillCommand::class]);
         }
 
-        // Eearly return if debugbar can not enabled
+        // Early return if debugbar can not enabled
         if (!LaravelDebugbar::canBeEnabled()) {
             return;
         }
