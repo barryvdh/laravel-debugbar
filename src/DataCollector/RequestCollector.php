@@ -107,7 +107,7 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
     protected function collectJob(Job $job): array
     {
         $payload = $job->payload();
-        // @phpstan-ignore function.alreadyNarrowedType Laravel 11.* fix
+        // @phpstan-ignore function.alreadyNarrowedType (Laravel 11 does not have this method)
         $jobClass = method_exists($job, 'resolveQueuedJobClass')
             ? $job->resolveQueuedJobClass()
             : (is_string($payload['data']['commandName'] ?? null)
