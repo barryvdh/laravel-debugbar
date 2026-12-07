@@ -662,11 +662,16 @@ class LaravelDebugbar extends DebugBar
             }
 
             try {
-                // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed
-                $this->storageOpen = IpUtils::checkIp((string) $request->getClientIp(), [
-                    '127.0.0.0/8', '::1', '::ffff:127.0.0.0/104', // Loopback
-                    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
+                // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed.
+                // Newer symfony/http-foundation also matches IPv4-mapped IPv6 addresses against IPv4 ranges,
+                // so each address family only gets its own ranges to keep the result the same on every version.
+                $clientIp = (string) $request->getClientIp();
+                $this->storageOpen = IpUtils::checkIp($clientIp, str_contains($clientIp, ':') ? [
+                    '::1', '::ffff:127.0.0.0/104', // Loopback
                     'fc00::/7', // Unique Local Address
+                ] : [
+                    '127.0.0.0/8', // Loopback
+                    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
                 ]);
             } catch (\ValueError $e) {
                 $this->storageOpen = false;
@@ -803,7 +808,10 @@ class LaravelDebugbar extends DebugBar
         }
     }
 
-    protected function getDebugbarWidget(): string
+    /**
+     * Generates the HTML and required assets for the Debugbar widget.
+     */
+    public function getDebugbarWidget(): string
     {
         $renderer = $this->getJavascriptRenderer();
 
