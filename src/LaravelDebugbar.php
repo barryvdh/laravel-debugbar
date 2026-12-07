@@ -760,6 +760,20 @@ class LaravelDebugbar extends DebugBar
     }
 
     /**
+     * Generates the HTML and required assets for the Debugbar widget.
+     */
+    public function getDebugbarWidget(): string
+    {
+        $renderer = $this->getJavascriptRenderer();
+
+        if ($renderer->getCspNonce() === null) {
+            $renderer->setCspNonce($this->detectCspNonce());
+        }
+
+        return "<!-- Laravel Debugbar Widget -->\n" . $renderer->renderHead() . $renderer->render();
+    }
+
+    /**
      * Injects the web debug toolbar into the given Response.
      *
      * Based on https://github.com/symfony/WebProfilerBundle/blob/master/EventListener/WebDebugToolbarListener.php
@@ -768,13 +782,7 @@ class LaravelDebugbar extends DebugBar
     {
         $content = $response->getContent();
 
-        $renderer = $this->getJavascriptRenderer();
-
-        if ($renderer->getCspNonce() === null) {
-            $renderer->setCspNonce($this->detectCspNonce());
-        }
-
-        $widget = "<!-- Laravel Debugbar Widget -->\n" . $renderer->renderHead() . $renderer->render();
+        $widget = $this->getDebugbarWidget();
 
         // Try to put the widget at the end, directly before the </body>
         $pos = strripos($content, '</body>');
